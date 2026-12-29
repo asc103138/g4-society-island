@@ -75,3 +75,9 @@
 - **企劃與定妝**：[storyboard_13_festivals.md](assets_u4_3/storyboard_13_festivals.md)（13 節日 26 張首尾幀）
 - **Google Flow 影片製作**：使用 `Veo 3.1 - Lite`（`影片 → 影格`、16:9、720p、8 秒、`x 1`，每支 10 點，總計 130 點）完成全部 13 支基礎節日動畫，下載並以 `ffmpeg` 壓縮（1.2～5.86 MB/支）存於 `videos/01_childrens_day.mp4` ～ `videos/13_book_day.mp4`。
 - **閃卡嵌入與實機驗證**：於 `unit4-3.html` 閃卡「翻面後」新增「🎬 播放 8 秒節慶動畫」劇院彈窗（進階 7 節日保持純淨不顯示影片鈕），經 `ego-browser` 實測可正常播放（`1280×720`、`readyState: 4`、0 錯誤），13 支影片縮圖總覽見 `test_screenshots/check_13_videos.jpg`。
+
+- **後續課堂強化與實體教材（2026-12-29 收工）**：
+  - **閃卡翻面強制自動播放**：翻面後自動彈出劇院視窗強制播放 8 秒動畫（含靜音 fallback 與 `Escape` 關閉）。
+  - **實體對戰閃卡（`print_cards/`）**：產出彩色版與黑白向量插圖版各 2 份 PDF（單份母版 4 頁 ＆ 28 份全套 112 頁，長邊雙面鏡像對位已疊圖驗證）。
+  - **大屏對戰升級**：新增「🪢 兩組拔河」SVG 競技場模式；「5組同屏PK」與「兩組拔河」均支援「考國曆日期／考五大分類／考節日意義」並內建防亂猜機制（答錯倒扣 `-5` 分或倒退 1 格＋1.8～2 秒冷凍冷卻＋連擊加成）。
+  - **線上部署**：已推送至 `origin/main` 並透過 `ego-browser` 實測 `https://asc103138.github.io/g4-society-island/unit4-3.html` 可正常載入與播放動畫。

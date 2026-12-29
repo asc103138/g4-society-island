@@ -8,6 +8,7 @@
 - 上線展示網址：
   - 第一、二單元地圖（`index.html`）：`https://asc103138.github.io/g4-society-island/`
   - 第三單元獨立地圖（`unit3/index.html` & `unit3.html`）：`https://asc103138.github.io/g4-society-island/unit3/`
+  - 第四單元 4-3 現代的節日大屏閃卡（`unit4-3.html`）：`https://asc103138.github.io/g4-society-island/unit4-3.html`
 
 ## 工作與安全規則
 - 回應使用繁體中文（台灣）。
