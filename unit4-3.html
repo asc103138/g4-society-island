@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>康軒四上社會 4-3《現代的節日》大屏五組共遊互動版</title>
+  <style>
+    :root {
+      --bg: #f0f7ff;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* 五組專屬色 */
+      --t1: #ef4444; --t1-bg: #fef2f2;
+      --t2: #f97316; --t2-bg: #fff7ed;
+      --t3: #eab308; --t3-bg: #fefce8;
+      --t4: #22c55e; --t4-bg: #f0fdf4;
+      --t5: #3b82f6; --t5-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: linear-gradient(145deg, #dbeafe 0%, #f8fafc 48%, #fef3c7 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* 頂部課堂導覽列 */
+    header {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .back-link:hover { background: #e2e8f0; }
+
+    .brand-title {
+      font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: clamp(0.9rem, 1.15vw, 1.08rem);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .mode-tab:active { transform: scale(0.96); }
+    .mode-tab.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { background: var(--surface-2); }
+    .tool-btn:active { transform: scale(0.95); }
+    .tool-btn.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+
+    /* 中央大屏主舞台（一屏不捲動） */
+    main {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel.active { display: flex; }
+
+    .top-bar-row {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-label {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .chip-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .chip-btn.wrong-chip.active {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* ===== 舞台 1：大字閃卡 ===== */
+    .flashcard-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .nav-side-btn {
+      width: 68px;
+      height: 140px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 2rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      flex-shrink: 0;
+    }
+    .nav-side-btn:active { transform: scale(0.94); }
+
+    .card-stage {
+      perspective: 1400px;
+      flex: 1;
+      max-width: 920px;
+      height: 100%;
+      max-height: 440px;
+      cursor: pointer;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.5s var(--ease-out);
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border-radius: 26px;
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.12);
+      padding: 22px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: clamp(2.8rem, 4.8vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .card-emoji {
+      font-size: clamp(3.4rem, 5vw, 4.8rem);
+      line-height: 1;
+    }
+
+    .card-prompt {
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 800;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 2px dashed #93c5fd;
+      padding: 10px 24px;
+      border-radius: 14px;
+    }
+
+    .back-date {
+      font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+      font-weight: 900;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 6px 22px;
+      border-radius: 14px;
+      border: 2px solid #bfdbfe;
+    }
+
+    .back-meaning {
+      font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+      font-weight: 700;
+      max-width: 760px;
+      line-height: 1.5;
+    }
+
+    .flashcard-bottom-ops {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .big-op-btn {
+      height: 48px;
+      padding: 0 24px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .big-op-btn:active { transform: scale(0.95); }
+    .big-op-btn.review { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+    .big-op-btn.known { background: #16a34a; color: #ffffff; border-color: #15803d; }
+    .big-op-btn.clue { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+
+    /* ===== 舞台 2：5 組同屏限時 PK ===== */
+    .pk-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .pk-lane {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 3px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 8px;
+      min-height: 0;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .pk-lane[data-team="0"] { border-color: var(--t1); background: linear-gradient(180deg, var(--t1-bg) 0%, #fff 28%); }
+    .pk-lane[data-team="1"] { border-color: var(--t2); background: linear-gradient(180deg, var(--t2-bg) 0%, #fff 28%); }
+    .pk-lane[data-team="2"] { border-color: var(--t3); background: linear-gradient(180deg, var(--t3-bg) 0%, #fff 28%); }
+    .pk-lane[data-team="3"] { border-color: var(--t4); background: linear-gradient(180deg, var(--t4-bg) 0%, #fff 28%); }
+    .pk-lane[data-team="4"] { border-color: var(--t5); background: linear-gradient(180deg, var(--t5-bg) 0%, #fff 28%); }
+
+    .pk-lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+    }
+
+    .pk-lane-score {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .pk-q-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 98px;
+    }
+
+    .pk-q-emoji { font-size: 2rem; line-height: 1; }
+    .pk-q-name {
+      font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .pk-opts {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .pk-opt-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.08s, background 0.12s;
+    }
+    .pk-opt-btn:active { transform: scale(0.95); }
+    .pk-opt-btn.hit-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .pk-opt-btn.hit-err { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* ===== 舞台 3：分類搶答 ===== */
+    .quiz-stage {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 2px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quiz-q-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border-radius: 18px;
+      border: 2px solid #bfdbfe;
+      padding: 14px;
+    }
+
+    .quiz-5-opts {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .quiz-cat-btn {
+      min-height: 76px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
+      background: var(--surface);
+      font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+    }
+    .quiz-cat-btn .kbd-num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .quiz-cat-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-cat-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* ===== 舞台 4：節日圖鑑 ===== */
+    .grid-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 底部常駐 5 組計分條 */
+    footer.scoreboard {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 2px solid var(--border);
+      padding: 8px 16px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      z-index: 40;
+    }
+
+    .team-card {
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .team-card.active-turn {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+      transform: translateY(-2px);
+    }
+    .team-card[data-team="0"] { border-color: var(--t1); background: var(--t1-bg); }
+    .team-card[data-team="1"] { border-color: var(--t2); background: var(--t2-bg); }
+    .team-card[data-team="2"] { border-color: var(--t3); background: var(--t3-bg); }
+    .team-card[data-team="3"] { border-color: var(--t4); background: var(--t4-bg); }
+    .team-card[data-team="4"] { border-color: var(--t5); background: var(--t5-bg); }
+
+    .team-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .team-name { font-size: 0.88rem; font-weight: 900; }
+    .team-pts { font-size: 1.35rem; font-weight: 900; }
+
+    .team-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .pts-btn {
+      min-width: 34px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .pts-btn:active { transform: scale(0.9); }
+
+    /* 抽座號彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 24px;
+      border: 3px solid var(--border);
+      padding: 26px 30px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .draw-number {
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 3px solid #93c5fd;
+      border-radius: 20px;
+      padding: 16px;
+      line-height: 1.1;
+    }
+
+    .primary-btn {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .primary-btn:active { transform: scale(0.96); }
+
+    .cat-pill {
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .play-video-btn {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.32);
+      transition: transform 0.12s;
+    }
+    .play-video-btn:active { transform: scale(0.95); }
+
+    .video-modal-box {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 22px;
+      border: 2px solid #334155;
+      padding: 16px 20px;
+      max-width: 920px;
+      width: 95%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .video-modal-box video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      background: #000000;
+    }
+
+    @media (max-width: 1024px) {
+      html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
+      header { flex-wrap: wrap; }
+      .pk-grid { grid-template-columns: repeat(2, 1fr); }
+      .quiz-5-opts { grid-template-columns: repeat(2, 1fr); }
+      footer.scoreboard { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="brand">
+      <a href="index.html" class="back-link">🏝️ 首頁</a>
+      <div class="brand-title">4-3 現代的節日・大屏 5 組共遊</div>
+    </div>
+
+    <nav class="mode-tabs" aria-label="大屏模式切換">
+      <button class="mode-tab active" data-mode="flashcard" type="button">🃏 大字閃卡</button>
+      <button class="mode-tab" data-mode="pk" type="button">⚡ 5組同屏PK</button>
+      <button class="mode-tab" data-mode="quiz" type="button">🎯 分類搶答</button>
+      <button class="mode-tab" data-mode="list" type="button">📖 節日圖鑑</button>
+    </nav>
+
+    <div class="toolbar">
+      <button class="tool-btn" id="openDrawBtn" type="button">🎲 抽座號</button>
+      <button class="tool-btn" id="fullscreenBtn" type="button">📺 全螢幕</button>
+      <button class="tool-btn" id="soundToggle" type="button">🔊</button>
+      <button class="tool-btn danger" id="resetClassBtn" type="button">🔄 重置</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 模式 1：大字閃卡 -->
+    <section id="panel-flashcard" class="panel active">
+      <div class="top-bar-row">
+        <div class="chip-group" id="deckFilterRow">
+          <span class="chip-label">牌組：</span>
+          <button class="chip-btn active" data-deck="all" type="button">全部 (20)</button>
+          <button class="chip-btn" data-deck="basic" type="button">基礎課本 (13)</button>
+          <button class="chip-btn" data-deck="advanced" type="button">進階習作+探究 (7)</button>
+          <button class="chip-btn wrong-chip" data-deck="wrong" id="wrongPoolChip" type="button">錯題 (0)</button>
+        </div>
+        <div class="chip-group" id="maskModeRow">
+          <span class="chip-label">遮罩：</span>
+          <button class="chip-btn active" data-mask="standard" type="button">標準</button>
+          <button class="chip-btn" data-mask="date" type="button">只考日期</button>
+          <button class="chip-btn" data-mask="category" type="button">只考分類</button>
+          <button class="chip-btn" data-mask="meaning" type="button">只考意義</button>
+        </div>
+        <div style="font-weight:900; color:var(--text-muted);" id="cardCounter">1 / 20</div>
+      </div>
+
+      <div class="flashcard-stage-wrap" id="flashcardStageWrap">
+        <button class="nav-side-btn" id="prevCardBtn" type="button" aria-label="上一張">⬅️</button>
+        <div class="card-stage" id="cardStage" role="button" tabindex="0">
+          <div class="flashcard" id="flashcardEl">
+            <div class="card-face card-front" id="cardFront"></div>
+            <div class="card-face card-back" id="cardBack"></div>
+          </div>
+        </div>
+        <button class="nav-side-btn" id="nextCardBtn" type="button" aria-label="下一張">➡️</button>
+      </div>
+
+      <div class="flashcard-bottom-ops" id="flashcardBottomOps">
+        <button class="big-op-btn clue" id="clueBtn" type="button">💡 偷看小線索</button>
+        <button class="big-op-btn review" id="reviewBtn" type="button">😅 加入錯題</button>
+        <button class="big-op-btn known" id="knownBtn" type="button">🌟 已掌握（下一張）</button>
+      </div>
+    </section>
+
+    <!-- 模式 2：5 組同屏限時 PK -->
+    <section id="panel-pk" class="panel">
+      <div class="top-bar-row">
+        <div class="chip-group">
+          <span class="chip-label">⚡ 5 組同時觸控 PK（60秒）</span>
+          <button class="chip-btn active" data-pktype="date" type="button">考國曆日期</button>
+          <button class="chip-btn" data-pktype="category" type="button">考五大分類</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <span id="pkTimerDisplay" style="font-size:1.35rem; font-weight:900; color:var(--danger);">⏱️ 60s</span>
+          <button class="primary-btn" id="startPkBtn" type="button">🚀 開始 5 組同屏 PK</button>
+        </div>
+      </div>
+
+      <div class="pk-grid" id="pkGrid"></div>
+    </section>
+
+    <!-- 模式 3：全班分類搶答 -->
+    <section id="panel-quiz" class="panel">
+      <div class="top-bar-row">
+        <div class="chip-group">
+          <span class="chip-label">題庫：</span>
+          <button class="chip-btn active" data-qdeck="all" type="button">全部 (20)</button>
+          <button class="chip-btn" data-qdeck="basic" type="button">基礎 (13)</button>
+          <button class="chip-btn" data-qdeck="advanced" type="button">進階 (7)</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="activeTurnLabel" style="font-weight:900; color:var(--primary);">目前作答：🔴 第 1 組（點擊下方組別切換）</span>
+          <button class="chip-btn" id="randomTeamBtn" type="button">🎲 隨機抽組</button>
+          <span id="quizProgress" style="font-weight:900;">1 / 10</span>
+        </div>
+      </div>
+
+      <div class="quiz-stage">
+        <div class="quiz-q-center" id="quizQuestionCard"></div>
+        <div class="quiz-5-opts" id="quizOptions"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; min-height:46px;">
+          <div id="quizFeedbackText" style="font-size:1.15rem; font-weight:800;"></div>
+          <button class="primary-btn" id="nextQuizBtn" type="button" style="display:none;">下一題 ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模式 4：節日圖鑑牆 -->
+    <section id="panel-list" class="panel">
+      <div class="top-bar-row">
+        <div class="chip-group" id="listFilterRow">
+          <span class="chip-label">分類：</span>
+          <button class="chip-btn active" data-cat="all" type="button">全部 (20)</button>
+          <button class="chip-btn" data-cat="stage" type="button">🌱 人生階段</button>
+          <button class="chip-btn" data-cat="job" type="button">👷 各行各業</button>
+          <button class="chip-btn" data-cat="nation" type="button">🇹🇼 國家重要</button>
+          <button class="chip-btn" data-cat="culture" type="button">🌍 外來文化</button>
+          <button class="chip-btn" data-cat="issue" type="button">💡 議題相關</button>
+        </div>
+      </div>
+      <div class="grid-list" id="festivalGrid"></div>
+    </section>
+  </main>
+
+  <!-- 底部常駐 5 組計分板 -->
+  <footer class="scoreboard" id="scoreboard"></footer>
+
+  <!-- 節慶動畫劇院彈窗 -->
+  <div class="modal-backdrop" id="videoModal">
+    <div class="video-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="videoModalTitle" style="margin:0; font-size:1.35rem;">🎬 節慶動畫</h2>
+        <button class="tool-btn" id="closeVideoBtn" type="button" style="background:#1e293b; color:#fff; border-color:#475569;">✖ 關閉</button>
+      </div>
+      <video id="festivalVideoPlayer" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+
+  <!-- 抽座號彈窗 -->
+  <div class="modal-backdrop" id="drawModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:1.4rem;">🎲 課堂幸運抽籤</h2>
+        <button class="tool-btn" id="closeDrawBtn" type="button">✖ 關閉</button>
+      </div>
+      <div class="chip-group" style="justify-content:center;" id="maxSeatRow">
+        <span class="chip-label">班級人數：</span>
+        <button class="chip-btn" data-seats="25" type="button">25</button>
+        <button class="chip-btn" data-seats="28" type="button">28</button>
+        <button class="chip-btn active" data-seats="30" type="button">30</button>
+        <button class="chip-btn" data-seats="35" type="button">35</button>
+      </div>
+      <div class="draw-number" id="drawResultNum">? 號</div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="primary-btn" id="spinSeatBtn" type="button">🎯 抽座號</button>
+        <button class="tool-btn" id="spinTeamBtn" type="button" style="height:46px; font-size:1rem;">🚩 抽第 1～5 組</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TEAMS = [
+        { id: 0, name: "🔴 第 1 組", short: "第 1 組" },
+        { id: 1, name: "🟠 第 2 組", short: "第 2 組" },
+        { id: 2, name: "🟡 第 3 組", short: "第 3 組" },
+        { id: 3, name: "🟢 第 4 組", short: "第 4 組" },
+        { id: 4, name: "🔵 第 5 組", short: "第 5 組" }
+      ];
+
+      const CATEGORIES = {
+        stage: { id: "stage", name: "人生不同階段", emoji: "🌱", color: "#b45309", bg: "#fef3c7" },
+        job: { id: "job", name: "各行各業", emoji: "👷", color: "#1d4ed8", bg: "#dbeafe" },
+        nation: { id: "nation", name: "國家重要的節日", emoji: "🇹🇼", color: "#b91c1c", bg: "#fee2e2" },
+        culture: { id: "culture", name: "與外來文化相關", emoji: "🌍", color: "#6d28d9", bg: "#ede9fe" },
+        issue: { id: "issue", name: "與議題相關", emoji: "💡", color: "#047857", bg: "#d1fae5" }
+      };
+
+      // 100% 對齊康軒四上社會 4-3《現代的節日》（課本 P.86-97、習作 P.32-38）
+      const FESTIVALS = [
+        { id: "childrens_day", deck: "basic", source: "課本 P.86", name: "兒童節", emoji: "🎈", date: "國曆 4 月 4 日", category: "stage", video: "videos/01_childrens_day.mp4", clue: "春天 4 月初，專屬於小朋友的節日！", meaning: "專屬於兒童的節日，學校會舉辦歡慶活動，讓我們知道自己的重要性，也表達對兒童的關懷。", tip: "4 月 4 日是我國兒童節。" },
+        { id: "youth_day", deck: "basic", source: "課本 P.86", name: "青年節", emoji: "🎓", date: "國曆 3 月 29 日", category: "stage", video: "videos/02_youth_day.mp4", clue: "3 月底，鼓勵大哥哥大姐姐成為國家棟梁！", meaning: "激勵青年專心學習、發揮所長，對社會有所貢獻，表達社會對青年的期許。", tip: "青年是國家的棟梁。" },
+        { id: "mothers_day", deck: "basic", source: "課本 P.87・習作 P.32", name: "母親節", emoji: "💐", date: "5 月第二個星期日", category: "stage", video: "videos/03_mothers_day.mp4", clue: "不是固定幾號，在 5 月的某個星期日！", meaning: "由美國安娜發起。可參與奉茶活動、主動做家事，感謝母親辛勞與敬愛。", tip: "每年 5 月第二個星期日。" },
+        { id: "fathers_day", deck: "basic", source: "課本 P.87・習作 P.32", name: "父親節", emoji: "👔", date: "國曆 8 月 8 日", category: "stage", video: "videos/04_fathers_day.mp4", clue: "美國杜德夫人發起，我國取「爸爸」諧音！", meaning: "由美國杜德夫人發起；我國取「爸爸」諧音訂在 8 月 8 日，感謝爸爸照顧。", tip: "8 月 8 日取「爸爸」諧音。" },
+        { id: "police_day", deck: "basic", source: "課本 P.88・習作 P.33", name: "警察節", emoji: "👮", date: "國曆 6 月 15 日", category: "job", video: "videos/05_police_day.mp4", clue: "6 月中旬，感謝維護社會治安的英雄！", meaning: "紀念 1953 年 6 月 15 日我國《警察法》公布施行，感謝警察維持社會秩序與治安。", tip: "6 月 15 日感謝警察辛勞。" },
+        { id: "teachers_day", deck: "basic", source: "課本 P.88・習作 P.33", name: "教師節", emoji: "👩‍🏫", date: "國曆 9 月 28 日", category: "job", video: "videos/06_teachers_day.mp4", clue: "9 月底，和至聖先師孔子生日同一天！", meaning: "紀念至聖先師孔子生日，寫卡片送給老師，感謝老師平日細心教導的辛勞。", tip: "9 月 28 日孔子誕辰。" },
+        { id: "founding_day", deck: "basic", source: "課本 P.89・習作 P.34", name: "開國紀念日", emoji: "🌅", date: "國曆 1 月 1 日", category: "nation", video: "videos/07_founding_day.mp4", clue: "一年的第一天！一大早參加升旗典禮。", meaning: "1912 年 1 月 1 日孫中山就任臨時大總統，參加升旗典禮並了解建國歷史。", tip: "1 月 1 日又稱元旦。" },
+        { id: "peace_day", deck: "basic", source: "課本 P.89", name: "和平紀念日", emoji: "🕊️", date: "國曆 2 月 28 日", category: "nation", video: "videos/08_peace_day.mp4", clue: "2 月的最後一天，提醒我們珍惜和平生活。", meaning: "國家發展過程中具重大意義的日子，提醒我們了解國家歷史、珍惜安定生活。", tip: "三大國家重要節日之一。" },
+        { id: "national_day", deck: "basic", source: "課本 P.89", name: "國慶日", emoji: "🎆", date: "國曆 10 月 10 日", category: "nation", video: "videos/09_national_day.mp4", clue: "兩個十疊在一起！會有表演、遊行和煙火。", meaning: "紀念武昌起義等重要歷史，當天有表演、遊行與煙火，珍惜安定生活。", tip: "10 月 10 日雙十節。" },
+        { id: "songkran", deck: "basic", source: "課本 P.90・習作 P.35", name: "潑水節", emoji: "💦", date: "4 月中旬（4/13～16）", category: "culture", video: "videos/10_songkran.mp4", clue: "又稱宋干節，泰國等東南亞新年用水祝福！", meaning: "泰國、寮國、緬甸、柬埔寨新年習俗，互相潑水象徵淨化、清除厄運與祝福。", tip: "潑水代表祝福，不是吵架！" },
+        { id: "christmas", deck: "basic", source: "課本 P.91", name: "耶誕節", emoji: "🎄", date: "國曆 12 月 25 日", category: "culture", video: "videos/11_christmas.mp4", clue: "12 月底，學校與社區會布置亮晶晶的樹！", meaning: "基督教慶祝耶穌誕生的節日。透過參與活動欣賞並尊重多元文化。", tip: "尊重不同文化特色。" },
+        { id: "earth_day", deck: "basic", source: "課本 P.92", name: "世界地球日", emoji: "🌏", date: "國曆 4 月 22 日", category: "issue", video: "videos/12_earth_day.mp4", clue: "世界閱讀日前一天！臺灣淨灘、匈牙利騎單車。", meaning: "重視環境保護：臺灣淨灘、匈牙利自行車遊行、印度校園愛護地球推廣。", tip: "4 月 22 日愛護地球。" },
+        { id: "book_day", deck: "basic", source: "課本 P.93", name: "世界閱讀日", emoji: "📚", date: "國曆 4 月 23 日", category: "issue", video: "videos/13_book_day.mp4", clue: "世界地球日隔天！鼓勵舊書交換與重視版權。", meaning: "推廣閱讀素養與書本版權，舉辦故事導讀、舊書交換、版權遊行。", tip: "4 月 23 日推廣閱讀與版權。" },
+        { id: "labor_day", deck: "advanced", source: "課本 P.88・習作 P.32", name: "勞動節", emoji: "🛠️", date: "國曆 5 月 1 日", category: "job", clue: "國際勞動者同盟在法國提議，5 月第 1 天！", meaning: "國際勞動者同盟於法國開會通過勞動法案並提議訂定，感謝勞工付出。", tip: "5 月 1 日感謝勞工。" },
+        { id: "mother_language_day", deck: "advanced", source: "習作 P.36–37", name: "國際母語日", emoji: "🗣️", date: "國曆 2 月 21 日", category: "issue", clue: "2 月下旬，鼓勵多講閩南語、客語、原住民族語！", meaning: "聯合國 1999 年提出，鼓勵使用母語避免語言消失。", tip: "2 月 21 日保護母語。" },
+        { id: "handwashing_day", deck: "advanced", source: "習作 P.36", name: "世界洗手日", emoji: "🧼", date: "國曆 10 月 15 日", category: "issue", clue: "10 月中旬，「肥皂勤洗手、擦乾後再走」！", meaning: "聯合國 2008 年號召推動洗手運動，提醒正確洗手遠離疾病。", tip: "10 月 15 日肥皂勤洗手。" },
+        { id: "migrants_day", deck: "advanced", source: "習作 P.37", name: "國際移民日（移民節）", emoji: "🤝", date: "國曆 12 月 18 日", category: "issue", clue: "12 月中下旬，向不同國家的親友表達尊重與關心！", meaning: "聯合國 2000 年通過，我國 2011 年訂為移民節，表達對新住民尊重與關心。", tip: "12 月 18 日友善包容。" },
+        { id: "no_spanking_day", deck: "advanced", source: "習作 P.38", name: "國際不打小孩日", emoji: "💛", date: "國曆 4 月 30 日", category: "issue", clue: "4 月最後一天，宣揚反體罰的兒童人權觀念！", meaning: "宣揚反體罰兒童人權觀念，看到同學遭體罰時主動關懷。", tip: "4 月 30 日反體罰護人權。" },
+        { id: "czech_childrens_day", deck: "advanced", source: "課本 P.94–97 探究", name: "捷克的兒童節", emoji: "🇨🇿", date: "國曆 6 月 1 日", category: "stage", clue: "在 6 月第 1 天舉辦盛大活動喚醒兒童權益重視！", meaning: "捷克舉辦盛大活動讓兒童參與，喚醒眾人對兒童權益的重視。", tip: "捷克兒童節是 6/1！" },
+        { id: "singapore_childrens_day", deck: "advanced", source: "課本 P.94–97 探究", name: "新加坡的兒童節", emoji: "🇸🇬", date: "10 月第一個星期五", category: "stage", clue: "10 月初星期五，家長和兒童都放假一天踏青！", meaning: "兒童與家長都放假一天外出踏青，促進家庭和諧與親子關係。", tip: "家長與兒童同放假！" }
+      ];
+
+      const STORAGE_KEY = "g4_social_u4_3_bigscreen_v1";
+
+      let state = {
+        mode: "flashcard",
+        deck: "all",
+        mask: "standard",
+        cardIndex: 0,
+        flipped: false,
+        clueShown: false,
+        soundOn: true,
+        masteredIds: [],
+        wrongIds: [],
+        teamScores: [0, 0, 0, 0, 0],
+        activeTeam: 0,
+        maxSeats: 30,
+        listCat: "all",
+        quizDeck: "all",
+        quizQuestions: [],
+        quizIndex: 0,
+        quizLocked: false,
+        pkType: "date"
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (Array.isArray(saved.masteredIds)) state.masteredIds = saved.masteredIds;
+        if (Array.isArray(saved.wrongIds)) state.wrongIds = saved.wrongIds;
+        if (Array.isArray(saved.teamScores) && saved.teamScores.length === 5) state.teamScores = saved.teamScores;
+        if (typeof saved.soundOn === "boolean") state.soundOn = saved.soundOn;
+      } catch (e) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            masteredIds: state.masteredIds,
+            wrongIds: state.wrongIds,
+            teamScores: state.teamScores,
+            soundOn: state.soundOn
+          }));
+        } catch (e) {}
+      }
+
+      // 彩帶特效
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const ctx = confettiCanvas.getContext("2d");
+      let particles = [];
+      let confettiAnimId = null;
+
+      function launchConfetti(count = 45) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const colors = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6"];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+            y: confettiCanvas.height * 0.3,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 12 - 3,
+            size: 7 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 12,
+            life: 70 + Math.random() * 35
+          });
+        }
+        if (!confettiAnimId) animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        particles = particles.filter(p => p.life > 0);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += p.vrot;
+          p.life -= 1;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.min(1, p.life / 25);
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (particles.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+        else { ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiAnimId = null; }
+      }
+
+      // Web Audio API 音效
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === "flip") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now); osc.stop(now + 0.09);
+          } else if (type === "ok") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(783.99, now + 0.08);
+            osc.frequency.setValueAtTime(1046.5, now + 0.16);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now); osc.stop(now + 0.3);
+          } else if (type === "err") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(150, now + 0.16);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now); osc.stop(now + 0.18);
+          }
+        } catch (e) {}
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getFilteredDeck(deckKey) {
+        if (deckKey === "basic") return FESTIVALS.filter(f => f.deck === "basic");
+        if (deckKey === "advanced") return FESTIVALS.filter(f => f.deck === "advanced");
+        if (deckKey === "wrong") return FESTIVALS.filter(f => state.wrongIds.includes(f.id));
+        return FESTIVALS;
+      }
+
+      // 底部常駐 5 組計分板
+      function renderScoreboard() {
+        const board = document.getElementById("scoreboard");
+        board.innerHTML = TEAMS.map(t => `
+          <div class="team-card ${state.activeTeam === t.id ? "active-turn" : ""}" data-team="${t.id}">
+            <div class="team-info">
+              <span class="team-name">${t.name}</span>
+              <span class="team-pts">${state.teamScores[t.id]} 分</span>
+            </div>
+            <div class="team-btns">
+              <button class="pts-btn" data-delta="-5" data-team="${t.id}" type="button">-5</button>
+              <button class="pts-btn" data-delta="10" data-team="${t.id}" type="button">+10</button>
+            </div>
+          </div>
+        `).join("");
+
+        board.querySelectorAll(".team-card").forEach(card => {
+          card.addEventListener("click", () => {
+            state.activeTeam = Number(card.dataset.team);
+            renderScoreboard();
+            updateActiveTurnLabel();
+          });
+        });
+
+        board.querySelectorAll(".pts-btn").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const tid = Number(btn.dataset.team);
+            const delta = Number(btn.dataset.delta);
+            state.teamScores[tid] = Math.max(0, state.teamScores[tid] + delta);
+            if (delta > 0) { playTone("ok"); launchConfetti(18); }
+            else playTone("flip");
+            saveState();
+            renderScoreboard();
+          });
+        });
+
+        document.getElementById("wrongPoolChip").textContent = `錯題 (${state.wrongIds.length})`;
+        document.getElementById("soundToggle").textContent = state.soundOn ? "🔊" : "🔇";
+      }
+
+      function updateActiveTurnLabel() {
+        const t = TEAMS[state.activeTeam];
+        document.getElementById("activeTurnLabel").textContent = `目前作答：${t.name}（點下方組別切換）`;
+      }
+
+      // ===== 舞台 1：大字閃卡 =====
+      function renderFlashcard() {
+        renderScoreboard();
+        const cards = getFilteredDeck(state.deck);
+        const stageWrap = document.getElementById("flashcardStageWrap");
+        const opsWrap = document.getElementById("flashcardBottomOps");
+
+        if (cards.length === 0) {
+          document.getElementById("cardCounter").textContent = "0 / 0";
+          document.getElementById("cardFront").innerHTML = `<div style="font-size:3rem;">🎉</div><h2>目前沒有錯題！</h2>`;
+          document.getElementById("cardBack").innerHTML = `<div style="font-size:3rem;">🎉</div><h2>請切換其他牌組</h2>`;
+          stageWrap.style.opacity = "1";
+          opsWrap.style.visibility = "hidden";
+          return;
+        }
+        opsWrap.style.visibility = "visible";
+
+        if (state.cardIndex >= cards.length) state.cardIndex = 0;
+        if (state.cardIndex < 0) state.cardIndex = cards.length - 1;
+
+        const card = cards[state.cardIndex];
+        const cat = CATEGORIES[card.category];
+        document.getElementById("cardCounter").textContent = `第 ${state.cardIndex + 1} / ${cards.length} 張`;
+
+        const flashcardEl = document.getElementById("flashcardEl");
+        flashcardEl.classList.toggle("flipped", state.flipped);
+
+        let frontPrompt = "想一想：日期、分類與意義是什麼？";
+        let frontMeta = "";
+        if (state.mask === "date") {
+          frontPrompt = "📅 請搶答這個節日的「國曆日期」！";
+          frontMeta = `<span class="cat-pill" style="background:${cat.bg};color:${cat.color};">${cat.emoji} ${cat.name}</span>`;
+        } else if (state.mask === "category") {
+          frontPrompt = "🗂️ 它屬於「五大類型」的哪一類？";
+          frontMeta = `<span class="cat-pill" style="background:#e2e8f0;color:#1e293b;">📅 ${card.date}</span>`;
+        } else if (state.mask === "meaning") {
+          frontPrompt = "💡 說出這個節日的「由來或意義」！";
+          frontMeta = `<span class="cat-pill" style="background:${cat.bg};color:${cat.color};">${cat.emoji} ${cat.name}</span>`;
+        }
+
+        document.getElementById("cardFront").innerHTML = `
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;">
+            <span class="cat-pill" style="background:#f1f5f9; color:#334155;">${card.deck === "basic" ? "基礎課本" : "進階挑戰"}・${card.source}</span>
+            ${frontMeta}
+          </div>
+          <div class="card-emoji">${card.emoji}</div>
+          <h2 class="card-title">${card.name}</h2>
+          <div class="card-prompt">${frontPrompt}</div>
+          ${state.clueShown ? `<div style="font-size:1.25rem; font-weight:800; color:#b45309; background:#fef3c7; padding:6px 16px; border-radius:10px;">💡 ${card.clue}</div>` : ""}
+        `;
+
+        document.getElementById("cardBack").innerHTML = `
+          <span class="cat-pill" style="background:${cat.bg};color:${cat.color}; font-size:1.1rem;">${cat.emoji} ${cat.name}</span>
+          <div style="font-size:2rem; font-weight:900;">${card.emoji} ${card.name}</div>
+          <div class="back-date">📅 ${card.date}</div>
+          <div class="back-meaning">${card.meaning}</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px;">
+            <div style="font-size:1.05rem; font-weight:800; color:#92400e; background:#fffbeb; padding:6px 16px; border-radius:10px;">✨ ${card.tip}</div>
+            ${card.video ? `<button class="play-video-btn" id="playCardVideoBtn" type="button">🎬 播放 8 秒節慶動畫</button>` : ""}
+          </div>
+        `;
+        const vidBtn = document.getElementById("playCardVideoBtn");
+        if (vidBtn) {
+          vidBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openFestivalVideo(card);
+          });
+        }
+      }
+
+      const videoModal = document.getElementById("videoModal");
+      const videoPlayer = document.getElementById("festivalVideoPlayer");
+      function openFestivalVideo(card) {
+        document.getElementById("videoModalTitle").textContent = `🎬 ${card.emoji} ${card.name}（${card.date}）`;
+        videoPlayer.src = card.video;
+        videoPlayer.muted = !state.soundOn;
+        videoModal.classList.add("show");
+        videoPlayer.play().catch(() => {
+          videoPlayer.muted = true;
+          videoPlayer.play().catch(() => {});
+        });
+      }
+      function closeFestivalVideo() {
+        videoPlayer.pause();
+        videoPlayer.removeAttribute("src");
+        videoPlayer.load();
+        videoModal.classList.remove("show");
+      }
+      document.getElementById("closeVideoBtn").addEventListener("click", closeFestivalVideo);
+      videoModal.addEventListener("click", (e) => { if (e.target === videoModal) closeFestivalVideo(); });
+
+      function flipCard() {
+        state.flipped = !state.flipped;
+        playTone("flip");
+        document.getElementById("flashcardEl").classList.toggle("flipped", state.flipped);
+        if (state.flipped) {
+          const cards = getFilteredDeck(state.deck);
+          const card = cards[state.cardIndex];
+          if (card && card.video) {
+            setTimeout(() => {
+              if (state.flipped) openFestivalVideo(card);
+            }, 380);
+          }
+        }
+      }
+
+      function moveCard(delta) {
+        const cards = getFilteredDeck(state.deck);
+        if (!cards.length) return;
+        state.cardIndex = (state.cardIndex + delta + cards.length) % cards.length;
+        state.flipped = false;
+        state.clueShown = false;
+        renderFlashcard();
+      }
+
+      function markCard(known) {
+        const cards = getFilteredDeck(state.deck);
+        if (!cards.length) return;
+        const card = cards[state.cardIndex];
+        if (known) {
+          if (!state.masteredIds.includes(card.id)) state.masteredIds.push(card.id);
+          state.wrongIds = state.wrongIds.filter(id => id !== card.id);
+          playTone("ok");
+          launchConfetti(25);
+        } else {
+          if (!state.wrongIds.includes(card.id)) state.wrongIds.push(card.id);
+          playTone("err");
+        }
+        saveState();
+        moveCard(1);
+      }
+
+      // ===== 舞台 2：5 組同屏限時 PK =====
+      let pkState = {
+        running: false,
+        timeLeft: 60,
+        timerId: null,
+        lanes: [0, 1, 2, 3, 4].map(() => ({ score: 0, q: null, locked: false }))
+      };
+
+      function stopPkTimer() {
+        if (pkState.timerId) { clearInterval(pkState.timerId); pkState.timerId = null; }
+        pkState.running = false;
+      }
+
+      function buildPkQuestion(teamIdx) {
+        const q = FESTIVALS[Math.floor(Math.random() * FESTIVALS.length)];
+        let options = [];
+        if (state.pkType === "date") {
+          const others = shuffle(FESTIVALS.filter(f => f.id !== q.id)).slice(0, 2);
+          options = shuffle([
+            { label: q.date.replace("國曆 ", ""), ok: true },
+            { label: others[0].date.replace("國曆 ", ""), ok: false },
+            { label: others[1].date.replace("國曆 ", ""), ok: false }
+          ]);
+        } else {
+          const correctCat = CATEGORIES[q.category];
+          const otherCats = shuffle(Object.values(CATEGORIES).filter(c => c.id !== q.category)).slice(0, 2);
+          options = shuffle([
+            { label: `${correctCat.emoji} ${correctCat.name}`, ok: true },
+            { label: `${otherCats[0].emoji} ${otherCats[0].name}`, ok: false },
+            { label: `${otherCats[1].emoji} ${otherCats[1].name}`, ok: false }
+          ]);
+        }
+        pkState.lanes[teamIdx].q = { item: q, options };
+        pkState.lanes[teamIdx].locked = false;
+      }
+
+      function renderPkGrid() {
+        const grid = document.getElementById("pkGrid");
+        grid.innerHTML = TEAMS.map((t, idx) => {
+          const lane = pkState.lanes[idx];
+          const q = lane.q;
+          return `
+            <div class="pk-lane" data-team="${idx}">
+              <div class="pk-lane-head">
+                <span>${t.name}</span>
+                <span class="pk-lane-score" id="pkScore-${idx}">${lane.score}</span>
+              </div>
+              <div class="pk-q-box">
+                ${q ? `<div class="pk-q-emoji">${q.item.emoji}</div><div class="pk-q-name">${q.item.name}</div>` : `<div style="color:var(--text-muted); font-weight:800;">準備上場！</div>`}
+              </div>
+              <div class="pk-opts" id="pkOpts-${idx}">
+                ${q ? q.options.map((opt, oi) => `
+                  <button class="pk-opt-btn" data-team="${idx}" data-ok="${opt.ok}" data-oi="${oi}" type="button">${opt.label}</button>
+                `).join("") : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // 使用 pointerdown 支援五組同時多點觸控！
+        grid.querySelectorAll(".pk-opt-btn").forEach(btn => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handlePkTap(Number(btn.dataset.team), btn.dataset.ok === "true", btn);
+          });
+        });
+      }
+
+      function renderPkLane(idx) {
+        const laneEl = document.querySelector(`.pk-lane[data-team="${idx}"]`);
+        if (!laneEl) return;
+        const lane = pkState.lanes[idx];
+        const q = lane.q;
+        laneEl.querySelector(`#pkScore-${idx}`).textContent = lane.score;
+        laneEl.querySelector(".pk-q-box").innerHTML = `<div class="pk-q-emoji">${q.item.emoji}</div><div class="pk-q-name">${q.item.name}</div>`;
+        const optsEl = laneEl.querySelector(`#pkOpts-${idx}`);
+        optsEl.innerHTML = q.options.map((opt, oi) => `
+          <button class="pk-opt-btn" data-team="${idx}" data-ok="${opt.ok}" data-oi="${oi}" type="button">${opt.label}</button>
+        `).join("");
+        optsEl.querySelectorAll(".pk-opt-btn").forEach(btn => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handlePkTap(idx, btn.dataset.ok === "true", btn);
+          });
+        });
+      }
+
+      function handlePkTap(teamIdx, isOk, btn) {
+        if (!pkState.running || pkState.lanes[teamIdx].locked) return;
+        pkState.lanes[teamIdx].locked = true;
+
+        if (isOk) {
+          btn.classList.add("hit-ok");
+          pkState.lanes[teamIdx].score += 10;
+          state.teamScores[teamIdx] += 10;
+          playTone("ok");
+          saveState();
+          renderScoreboard();
+          setTimeout(() => {
+            if (!pkState.running) return;
+            buildPkQuestion(teamIdx);
+            renderPkLane(teamIdx);
+          }, 220);
+        } else {
+          btn.classList.add("hit-err");
+          playTone("err");
+          setTimeout(() => {
+            btn.classList.remove("hit-err");
+            pkState.lanes[teamIdx].locked = false;
+          }, 380);
+        }
+      }
+
+      function startPkGame() {
+        stopPkTimer();
+        pkState.running = true;
+        pkState.timeLeft = 60;
+        for (let i = 0; i < 5; i++) {
+          pkState.lanes[i].score = 0;
+          buildPkQuestion(i);
+        }
+        document.getElementById("pkTimerDisplay").textContent = "⏱️ 60s";
+        document.getElementById("startPkBtn").textContent = "🔄 重新 PK";
+        renderPkGrid();
+
+        pkState.timerId = setInterval(() => {
+          pkState.timeLeft -= 1;
+          document.getElementById("pkTimerDisplay").textContent = `⏱️ ${pkState.timeLeft}s`;
+          if (pkState.timeLeft <= 0) {
+            stopPkTimer();
+            document.getElementById("pkTimerDisplay").textContent = "🏁 PK 結束！";
+            playTone("ok");
+            launchConfetti(65);
+          }
+        }, 1000);
+      }
+
+      // ===== 舞台 3：分類搶答 =====
+      function startQuiz() {
+        const pool = getFilteredDeck(state.quizDeck);
+        state.quizQuestions = shuffle(pool).slice(0, Math.min(10, pool.length));
+        state.quizIndex = 0;
+        state.quizLocked = false;
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const q = state.quizQuestions[state.quizIndex];
+        state.quizLocked = false;
+        document.getElementById("quizProgress").textContent = `${state.quizIndex + 1} / ${state.quizQuestions.length}`;
+        document.getElementById("quizQuestionCard").innerHTML = `
+          <span class="cat-pill" style="background:#e2e8f0;color:#334155;">${q.source}</span>
+          <div style="font-size:3.6rem; line-height:1;">${q.emoji}</div>
+          <h2 style="margin:0; font-size:clamp(2.2rem, 4vw, 3.2rem); font-weight:900;">${q.name}</h2>
+          <div style="font-size:1.35rem; font-weight:800; color:var(--primary);">📅 ${q.date}</div>
+        `;
+        const catList = Object.values(CATEGORIES);
+        const optsEl = document.getElementById("quizOptions");
+        optsEl.innerHTML = catList.map((c, idx) => `
+          <button class="quiz-cat-btn" data-cat="${c.id}" type="button">
+            <span class="kbd-num">${idx + 1}</span>
+            <span style="font-size:1.8rem;">${c.emoji}</span>
+            <span>${c.name}</span>
+          </button>
+        `).join("");
+        optsEl.querySelectorAll(".quiz-cat-btn").forEach(btn => {
+          btn.addEventListener("click", () => handleQuizAnswer(btn.dataset.cat));
+        });
+        document.getElementById("quizFeedbackText").textContent = "請選擇或按鍵盤數字 1–5 搶答！";
+        document.getElementById("quizFeedbackText").style.color = "var(--text-muted)";
+        document.getElementById("nextQuizBtn").style.display = "none";
+      }
+
+      function handleQuizAnswer(catId) {
+        if (state.quizLocked) return;
+        state.quizLocked = true;
+        const q = state.quizQuestions[state.quizIndex];
+        const correctCat = CATEGORIES[q.category];
+        const isOk = catId === q.category;
+
+        document.querySelectorAll("#quizOptions .quiz-cat-btn").forEach(btn => {
+          btn.disabled = true;
+          if (btn.dataset.cat === q.category) btn.classList.add("correct");
+          else if (btn.dataset.cat === catId && !isOk) btn.classList.add("wrong");
+        });
+
+        const fb = document.getElementById("quizFeedbackText");
+        if (isOk) {
+          state.teamScores[state.activeTeam] += 10;
+          saveState();
+          renderScoreboard();
+          playTone("ok");
+          launchConfetti(30);
+          fb.style.color = "var(--success)";
+          fb.textContent = `🎉 ${TEAMS[state.activeTeam].short} +10 分！${q.name}屬於「${correctCat.name}」。`;
+        } else {
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+          saveState();
+          renderScoreboard();
+          playTone("err");
+          fb.style.color = "var(--danger)";
+          fb.textContent = `💡 正解是「${correctCat.emoji} ${correctCat.name}」（已加入錯題）。`;
+        }
+        const nextBtn = document.getElementById("nextQuizBtn");
+        nextBtn.textContent = state.quizIndex + 1 >= state.quizQuestions.length ? "🔄 再玩一輪" : "下一題 ➡️";
+        nextBtn.style.display = "inline-flex";
+      }
+
+      // ===== 舞台 4：節日圖鑑 =====
+      function renderList() {
+        const items = state.listCat === "all" ? FESTIVALS : FESTIVALS.filter(f => f.category === state.listCat);
+        document.getElementById("festivalGrid").innerHTML = items.map(f => {
+          const cat = CATEGORIES[f.category];
+          return `
+            <article class="mini-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:1.15rem;">${f.emoji} ${f.name}</strong>
+                <span class="cat-pill" style="background:${cat.bg};color:${cat.color};font-size:0.78rem;">${cat.emoji} ${cat.name}</span>
+              </div>
+              <div style="font-weight:800; color:var(--primary); font-size:0.95rem;">📅 ${f.date} ・ ${f.source}</div>
+              <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">${f.meaning}</p>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // 事件綁定
+      document.querySelectorAll(".mode-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          if (state.mode !== "pk") stopPkTimer();
+          document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t === tab));
+          document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${state.mode}`));
+          if (state.mode === "flashcard") renderFlashcard();
+          if (state.mode === "pk") renderPkGrid();
+          if (state.mode === "quiz") startQuiz();
+          if (state.mode === "list") renderList();
+        });
+      });
+
+      document.querySelectorAll("#deckFilterRow .chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.deck = btn.dataset.deck;
+          state.cardIndex = 0; state.flipped = false; state.clueShown = false;
+          document.querySelectorAll("#deckFilterRow .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderFlashcard();
+        });
+      });
+
+      document.querySelectorAll("#maskModeRow .chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mask = btn.dataset.mask;
+          state.flipped = false;
+          document.querySelectorAll("#maskModeRow .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderFlashcard();
+        });
+      });
+
+      document.querySelectorAll("[data-pktype]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.pkType = btn.dataset.pktype;
+          document.querySelectorAll("[data-pktype]").forEach(b => b.classList.toggle("active", b === btn));
+          if (pkState.running) startPkGame();
+        });
+      });
+
+      document.querySelectorAll("[data-qdeck]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.quizDeck = btn.dataset.qdeck;
+          document.querySelectorAll("[data-qdeck]").forEach(b => b.classList.toggle("active", b === btn));
+          startQuiz();
+        });
+      });
+
+      document.querySelectorAll("#listFilterRow .chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.listCat = btn.dataset.cat;
+          document.querySelectorAll("#listFilterRow .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderList();
+        });
+      });
+
+      document.getElementById("cardStage").addEventListener("click", flipCard);
+      document.getElementById("prevCardBtn").addEventListener("click", () => moveCard(-1));
+      document.getElementById("nextCardBtn").addEventListener("click", () => moveCard(1));
+      document.getElementById("clueBtn").addEventListener("click", () => {
+        state.clueShown = true;
+        playTone("flip");
+        renderFlashcard();
+      });
+      document.getElementById("reviewBtn").addEventListener("click", () => markCard(false));
+      document.getElementById("knownBtn").addEventListener("click", () => markCard(true));
+
+      document.getElementById("startPkBtn").addEventListener("click", startPkGame);
+
+      document.getElementById("nextQuizBtn").addEventListener("click", () => {
+        if (state.quizIndex + 1 >= state.quizQuestions.length) startQuiz();
+        else { state.quizIndex += 1; renderQuizQuestion(); }
+      });
+
+      document.getElementById("randomTeamBtn").addEventListener("click", () => {
+        state.activeTeam = Math.floor(Math.random() * 5);
+        playTone("flip");
+        renderScoreboard();
+        updateActiveTurnLabel();
+      });
+
+      // 工具列：全螢幕、靜音、換班重置、抽座號
+      document.getElementById("fullscreenBtn").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.getElementById("soundToggle").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        saveState();
+        renderScoreboard();
+        if (state.soundOn) playTone("flip");
+      });
+
+      document.getElementById("resetClassBtn").addEventListener("click", () => {
+        state.teamScores = [0, 0, 0, 0, 0];
+        state.wrongIds = [];
+        state.masteredIds = [];
+        saveState();
+        playTone("flip");
+        renderScoreboard();
+        if (state.mode === "flashcard") renderFlashcard();
+      });
+
+      const drawModal = document.getElementById("drawModal");
+      document.getElementById("openDrawBtn").addEventListener("click", () => drawModal.classList.add("show"));
+      document.getElementById("closeDrawBtn").addEventListener("click", () => drawModal.classList.remove("show"));
+      document.querySelectorAll("#maxSeatRow .chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.maxSeats = Number(btn.dataset.seats);
+          document.querySelectorAll("#maxSeatRow .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      document.getElementById("spinSeatBtn").addEventListener("click", () => {
+        const el = document.getElementById("drawResultNum");
+        let ticks = 0;
+        const iv = setInterval(() => {
+          el.textContent = `${Math.floor(Math.random() * state.maxSeats) + 1} 號`;
+          playTone("flip");
+          ticks += 1;
+          if (ticks >= 12) {
+            clearInterval(iv);
+            playTone("ok");
+            launchConfetti(30);
+          }
+        }, 65);
+      });
+
+      document.getElementById("spinTeamBtn").addEventListener("click", () => {
+        const el = document.getElementById("drawResultNum");
+        let ticks = 0;
+        const iv = setInterval(() => {
+          const idx = Math.floor(Math.random() * 5);
+          el.textContent = TEAMS[idx].name;
+          state.activeTeam = idx;
+          playTone("flip");
+          ticks += 1;
+          if (ticks >= 10) {
+            clearInterval(iv);
+            playTone("ok");
+            launchConfetti(30);
+            renderScoreboard();
+            updateActiveTurnLabel();
+          }
+        }, 70);
+      });
+
+      // 簡報筆／鍵盤快捷鍵
+      document.addEventListener("keydown", (e) => {
+        if (videoModal.classList.contains("show")) {
+          if (e.key === "Escape") closeFestivalVideo();
+          return;
+        }
+        if (drawModal.classList.contains("show")) return;
+        if (state.mode === "flashcard") {
+          if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+          else if (e.key === "ArrowLeft") moveCard(-1);
+          else if (e.key === "ArrowRight") moveCard(1);
+        } else if (state.mode === "quiz") {
+          const catKeys = Object.keys(CATEGORIES);
+          if (["1", "2", "3", "4", "5"].includes(e.key)) {
+            handleQuizAnswer(catKeys[Number(e.key) - 1]);
+          } else if ((e.key === "Enter" || e.key === "ArrowRight") && state.quizLocked) {
+            document.getElementById("nextQuizBtn").click();
+          }
+        }
+      });
+
+      renderFlashcard();
+      updateActiveTurnLabel();
+    })();
+  </script>
+</body>
+</html>
