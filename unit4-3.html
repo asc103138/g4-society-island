@@ -871,6 +871,7 @@
           <span class="chip-label">⚡ 5 組同時觸控 PK（60秒）</span>
           <button class="chip-btn active" data-pktype="date" type="button">考國曆日期</button>
           <button class="chip-btn" data-pktype="category" type="button">考五大分類</button>
+          <button class="chip-btn" data-pktype="meaning" type="button">考節日意義</button>
         </div>
         <div style="display:flex; align-items:center; gap:14px;">
           <span id="pkTimerDisplay" style="font-size:1.35rem; font-weight:900; color:var(--danger);">⏱️ 60s</span>
@@ -888,6 +889,7 @@
           <span class="chip-label">🪢 兩組拔河對打：</span>
           <button class="chip-btn active" data-tugtype="date" type="button">考國曆日期</button>
           <button class="chip-btn" data-tugtype="category" type="button">考五大分類</button>
+          <button class="chip-btn" data-tugtype="meaning" type="button">考節日意義</button>
           <button class="chip-btn" id="swapTugTeamsBtn" type="button">🔄 換對戰組別</button>
         </div>
         <div style="display:flex; align-items:center; gap:12px;">
@@ -1097,26 +1099,26 @@
 
       // 100% 對齊康軒四上社會 4-3《現代的節日》（課本 P.86-97、習作 P.32-38）
       const FESTIVALS = [
-        { id: "childrens_day", deck: "basic", source: "課本 P.86", name: "兒童節", emoji: "🎈", date: "國曆 4 月 4 日", category: "stage", video: "videos/01_childrens_day.mp4", clue: "春天 4 月初，專屬於小朋友的節日！", meaning: "專屬於兒童的節日，學校會舉辦歡慶活動，讓我們知道自己的重要性，也表達對兒童的關懷。", tip: "4 月 4 日是我國兒童節。" },
-        { id: "youth_day", deck: "basic", source: "課本 P.86", name: "青年節", emoji: "🎓", date: "國曆 3 月 29 日", category: "stage", video: "videos/02_youth_day.mp4", clue: "3 月底，鼓勵大哥哥大姐姐成為國家棟梁！", meaning: "激勵青年專心學習、發揮所長，對社會有所貢獻，表達社會對青年的期許。", tip: "青年是國家的棟梁。" },
-        { id: "mothers_day", deck: "basic", source: "課本 P.87・習作 P.32", name: "母親節", emoji: "💐", date: "5 月第二個星期日", category: "stage", video: "videos/03_mothers_day.mp4", clue: "不是固定幾號，在 5 月的某個星期日！", meaning: "由美國安娜發起。可參與奉茶活動、主動做家事，感謝母親辛勞與敬愛。", tip: "每年 5 月第二個星期日。" },
-        { id: "fathers_day", deck: "basic", source: "課本 P.87・習作 P.32", name: "父親節", emoji: "👔", date: "國曆 8 月 8 日", category: "stage", video: "videos/04_fathers_day.mp4", clue: "美國杜德夫人發起，我國取「爸爸」諧音！", meaning: "由美國杜德夫人發起；我國取「爸爸」諧音訂在 8 月 8 日，感謝爸爸照顧。", tip: "8 月 8 日取「爸爸」諧音。" },
-        { id: "police_day", deck: "basic", source: "課本 P.88・習作 P.33", name: "警察節", emoji: "👮", date: "國曆 6 月 15 日", category: "job", video: "videos/05_police_day.mp4", clue: "6 月中旬，感謝維護社會治安的英雄！", meaning: "紀念 1953 年 6 月 15 日我國《警察法》公布施行，感謝警察維持社會秩序與治安。", tip: "6 月 15 日感謝警察辛勞。" },
-        { id: "teachers_day", deck: "basic", source: "課本 P.88・習作 P.33", name: "教師節", emoji: "👩‍🏫", date: "國曆 9 月 28 日", category: "job", video: "videos/06_teachers_day.mp4", clue: "9 月底，和至聖先師孔子生日同一天！", meaning: "紀念至聖先師孔子生日，寫卡片送給老師，感謝老師平日細心教導的辛勞。", tip: "9 月 28 日孔子誕辰。" },
-        { id: "founding_day", deck: "basic", source: "課本 P.89・習作 P.34", name: "開國紀念日", emoji: "🌅", date: "國曆 1 月 1 日", category: "nation", video: "videos/07_founding_day.mp4", clue: "一年的第一天！一大早參加升旗典禮。", meaning: "1912 年 1 月 1 日孫中山就任臨時大總統，參加升旗典禮並了解建國歷史。", tip: "1 月 1 日又稱元旦。" },
-        { id: "peace_day", deck: "basic", source: "課本 P.89", name: "和平紀念日", emoji: "🕊️", date: "國曆 2 月 28 日", category: "nation", video: "videos/08_peace_day.mp4", clue: "2 月的最後一天，提醒我們珍惜和平生活。", meaning: "國家發展過程中具重大意義的日子，提醒我們了解國家歷史、珍惜安定生活。", tip: "三大國家重要節日之一。" },
-        { id: "national_day", deck: "basic", source: "課本 P.89", name: "國慶日", emoji: "🎆", date: "國曆 10 月 10 日", category: "nation", video: "videos/09_national_day.mp4", clue: "兩個十疊在一起！會有表演、遊行和煙火。", meaning: "紀念武昌起義等重要歷史，當天有表演、遊行與煙火，珍惜安定生活。", tip: "10 月 10 日雙十節。" },
-        { id: "songkran", deck: "basic", source: "課本 P.90・習作 P.35", name: "潑水節", emoji: "💦", date: "4 月中旬（4/13～16）", category: "culture", video: "videos/10_songkran.mp4", clue: "又稱宋干節，泰國等東南亞新年用水祝福！", meaning: "泰國、寮國、緬甸、柬埔寨新年習俗，互相潑水象徵淨化、清除厄運與祝福。", tip: "潑水代表祝福，不是吵架！" },
-        { id: "christmas", deck: "basic", source: "課本 P.91", name: "耶誕節", emoji: "🎄", date: "國曆 12 月 25 日", category: "culture", video: "videos/11_christmas.mp4", clue: "12 月底，學校與社區會布置亮晶晶的樹！", meaning: "基督教慶祝耶穌誕生的節日。透過參與活動欣賞並尊重多元文化。", tip: "尊重不同文化特色。" },
-        { id: "earth_day", deck: "basic", source: "課本 P.92", name: "世界地球日", emoji: "🌏", date: "國曆 4 月 22 日", category: "issue", video: "videos/12_earth_day.mp4", clue: "世界閱讀日前一天！臺灣淨灘、匈牙利騎單車。", meaning: "重視環境保護：臺灣淨灘、匈牙利自行車遊行、印度校園愛護地球推廣。", tip: "4 月 22 日愛護地球。" },
-        { id: "book_day", deck: "basic", source: "課本 P.93", name: "世界閱讀日", emoji: "📚", date: "國曆 4 月 23 日", category: "issue", video: "videos/13_book_day.mp4", clue: "世界地球日隔天！鼓勵舊書交換與重視版權。", meaning: "推廣閱讀素養與書本版權，舉辦故事導讀、舊書交換、版權遊行。", tip: "4 月 23 日推廣閱讀與版權。" },
-        { id: "labor_day", deck: "advanced", source: "課本 P.88・習作 P.32", name: "勞動節", emoji: "🛠️", date: "國曆 5 月 1 日", category: "job", clue: "國際勞動者同盟在法國提議，5 月第 1 天！", meaning: "國際勞動者同盟於法國開會通過勞動法案並提議訂定，感謝勞工付出。", tip: "5 月 1 日感謝勞工。" },
-        { id: "mother_language_day", deck: "advanced", source: "習作 P.36–37", name: "國際母語日", emoji: "🗣️", date: "國曆 2 月 21 日", category: "issue", clue: "2 月下旬，鼓勵多講閩南語、客語、原住民族語！", meaning: "聯合國 1999 年提出，鼓勵使用母語避免語言消失。", tip: "2 月 21 日保護母語。" },
-        { id: "handwashing_day", deck: "advanced", source: "習作 P.36", name: "世界洗手日", emoji: "🧼", date: "國曆 10 月 15 日", category: "issue", clue: "10 月中旬，「肥皂勤洗手、擦乾後再走」！", meaning: "聯合國 2008 年號召推動洗手運動，提醒正確洗手遠離疾病。", tip: "10 月 15 日肥皂勤洗手。" },
-        { id: "migrants_day", deck: "advanced", source: "習作 P.37", name: "國際移民日（移民節）", emoji: "🤝", date: "國曆 12 月 18 日", category: "issue", clue: "12 月中下旬，向不同國家的親友表達尊重與關心！", meaning: "聯合國 2000 年通過，我國 2011 年訂為移民節，表達對新住民尊重與關心。", tip: "12 月 18 日友善包容。" },
-        { id: "no_spanking_day", deck: "advanced", source: "習作 P.38", name: "國際不打小孩日", emoji: "💛", date: "國曆 4 月 30 日", category: "issue", clue: "4 月最後一天，宣揚反體罰的兒童人權觀念！", meaning: "宣揚反體罰兒童人權觀念，看到同學遭體罰時主動關懷。", tip: "4 月 30 日反體罰護人權。" },
-        { id: "czech_childrens_day", deck: "advanced", source: "課本 P.94–97 探究", name: "捷克的兒童節", emoji: "🇨🇿", date: "國曆 6 月 1 日", category: "stage", clue: "在 6 月第 1 天舉辦盛大活動喚醒兒童權益重視！", meaning: "捷克舉辦盛大活動讓兒童參與，喚醒眾人對兒童權益的重視。", tip: "捷克兒童節是 6/1！" },
-        { id: "singapore_childrens_day", deck: "advanced", source: "課本 P.94–97 探究", name: "新加坡的兒童節", emoji: "🇸🇬", date: "10 月第一個星期五", category: "stage", clue: "10 月初星期五，家長和兒童都放假一天踏青！", meaning: "兒童與家長都放假一天外出踏青，促進家庭和諧與親子關係。", tip: "家長與兒童同放假！" }
+        { id: "childrens_day", deck: "basic", source: "課本 P.86", name: "兒童節", emoji: "🎈", date: "國曆 4 月 4 日", category: "stage", video: "videos/01_childrens_day.mp4", core: "關懷兒童、讓兒童覺得重要", clue: "春天 4 月初，專屬於小朋友的節日！", meaning: "專屬於兒童的節日，學校會舉辦歡慶活動，讓我們知道自己的重要性，也表達對兒童的關懷。", tip: "4 月 4 日是我國兒童節。" },
+        { id: "youth_day", deck: "basic", source: "課本 P.86", name: "青年節", emoji: "🎓", date: "國曆 3 月 29 日", category: "stage", video: "videos/02_youth_day.mp4", core: "期許青年專心學習、貢獻社會", clue: "3 月底，鼓勵大哥哥大姐姐成為國家棟梁！", meaning: "激勵青年專心學習、發揮所長，對社會有所貢獻，表達社會對青年的期許。", tip: "青年是國家的棟梁。" },
+        { id: "mothers_day", deck: "basic", source: "課本 P.87・習作 P.32", name: "母親節", emoji: "💐", date: "5 月第二個星期日", category: "stage", video: "videos/03_mothers_day.mp4", core: "奉茶與做家事感謝媽媽辛勞", clue: "不是固定幾號，在 5 月的某個星期日！", meaning: "由美國安娜發起。可參與奉茶活動、主動做家事，感謝母親辛勞與敬愛。", tip: "每年 5 月第二個星期日。" },
+        { id: "fathers_day", deck: "basic", source: "課本 P.87・習作 P.32", name: "父親節", emoji: "👔", date: "國曆 8 月 8 日", category: "stage", video: "videos/04_fathers_day.mp4", core: "杜德夫人發起、感謝爸爸照顧", clue: "美國杜德夫人發起，我國取「爸爸」諧音！", meaning: "由美國杜德夫人發起；我國取「爸爸」諧音訂在 8 月 8 日，感謝爸爸照顧。", tip: "8 月 8 日取「爸爸」諧音。" },
+        { id: "police_day", deck: "basic", source: "課本 P.88・習作 P.33", name: "警察節", emoji: "👮", date: "國曆 6 月 15 日", category: "job", video: "videos/05_police_day.mp4", core: "感謝維持社會秩序與治安", clue: "6 月中旬，感謝維護社會治安的英雄！", meaning: "紀念 1953 年 6 月 15 日我國《警察法》公布施行，感謝警察維持社會秩序與治安。", tip: "6 月 15 日感謝警察辛勞。" },
+        { id: "teachers_day", deck: "basic", source: "課本 P.88・習作 P.33", name: "教師節", emoji: "👩‍🏫", date: "國曆 9 月 28 日", category: "job", video: "videos/06_teachers_day.mp4", core: "紀念孔子誕辰、感謝老師教導", clue: "9 月底，和至聖先師孔子生日同一天！", meaning: "紀念至聖先師孔子生日，寫卡片送給老師，感謝老師平日細心教導的辛勞。", tip: "9 月 28 日孔子誕辰。" },
+        { id: "founding_day", deck: "basic", source: "課本 P.89・習作 P.34", name: "開國紀念日", emoji: "🌅", date: "國曆 1 月 1 日", category: "nation", video: "videos/07_founding_day.mp4", core: "孫中山就任大總統、新年升旗", clue: "一年的第一天！一大早參加升旗典禮。", meaning: "1912 年 1 月 1 日孫中山就任臨時大總統，參加升旗典禮並了解建國歷史。", tip: "1 月 1 日又稱元旦。" },
+        { id: "peace_day", deck: "basic", source: "課本 P.89", name: "和平紀念日", emoji: "🕊️", date: "國曆 2 月 28 日", category: "nation", video: "videos/08_peace_day.mp4", core: "了解國家歷史、珍惜安定和平", clue: "2 月的最後一天，提醒我們珍惜和平生活。", meaning: "國家發展過程中具重大意義的日子，提醒我們了解國家歷史、珍惜安定生活。", tip: "三大國家重要節日之一。" },
+        { id: "national_day", deck: "basic", source: "課本 P.89", name: "國慶日", emoji: "🎆", date: "國曆 10 月 10 日", category: "nation", video: "videos/09_national_day.mp4", core: "紀念武昌起義、表演遊行煙火", clue: "兩個十疊在一起！會有表演、遊行和煙火。", meaning: "紀念武昌起義等重要歷史，當天有表演、遊行與煙火，珍惜安定生活。", tip: "10 月 10 日雙十節。" },
+        { id: "songkran", deck: "basic", source: "課本 P.90・習作 P.35", name: "潑水節", emoji: "💦", date: "4 月中旬（4/13～16）", category: "culture", video: "videos/10_songkran.mp4", core: "東南亞新年、潑水祝福去厄運", clue: "又稱宋干節，泰國等東南亞新年用水祝福！", meaning: "泰國、寮國、緬甸、柬埔寨新年習俗，互相潑水象徵淨化、清除厄運與祝福。", tip: "潑水代表祝福，不是吵架！" },
+        { id: "christmas", deck: "basic", source: "課本 P.91", name: "耶誕節", emoji: "🎄", date: "國曆 12 月 25 日", category: "culture", video: "videos/11_christmas.mp4", core: "慶祝耶穌誕生、尊重多元文化", clue: "12 月底，學校與社區會布置亮晶晶的樹！", meaning: "基督教慶祝耶穌誕生的節日。透過參與活動欣賞並尊重多元文化。", tip: "尊重不同文化特色。" },
+        { id: "earth_day", deck: "basic", source: "課本 P.92", name: "世界地球日", emoji: "🌏", date: "國曆 4 月 22 日", category: "issue", video: "videos/12_earth_day.mp4", core: "淨灘與騎單車、重視環境保護", clue: "世界閱讀日前一天！臺灣淨灘、匈牙利騎單車。", meaning: "重視環境保護：臺灣淨灘、匈牙利自行車遊行、印度校園愛護地球推廣。", tip: "4 月 22 日愛護地球。" },
+        { id: "book_day", deck: "basic", source: "課本 P.93", name: "世界閱讀日", emoji: "📚", date: "國曆 4 月 23 日", category: "issue", video: "videos/13_book_day.mp4", core: "舊書交換故事導讀、重視版權", clue: "世界地球日隔天！鼓勵舊書交換與重視版權。", meaning: "推廣閱讀素養與書本版權，舉辦故事導讀、舊書交換、版權遊行。", tip: "4 月 23 日推廣閱讀與版權。" },
+        { id: "labor_day", deck: "advanced", source: "課本 P.88・習作 P.32", name: "勞動節", emoji: "🛠️", date: "國曆 5 月 1 日", category: "job", core: "國際同盟提議、感謝勞工付出", clue: "國際勞動者同盟在法國提議，5 月第 1 天！", meaning: "國際勞動者同盟於法國開會通過勞動法案並提議訂定，感謝勞工付出。", tip: "5 月 1 日感謝勞工。" },
+        { id: "mother_language_day", deck: "advanced", source: "習作 P.36–37", name: "國際母語日", emoji: "🗣️", date: "國曆 2 月 21 日", category: "issue", core: "保護閩南客原民等母語不消失", clue: "2 月下旬，鼓勵多講閩南語、客語、原住民族語！", meaning: "聯合國 1999 年提出，鼓勵使用母語避免語言消失。", tip: "2 月 21 日保護母語。" },
+        { id: "handwashing_day", deck: "advanced", source: "習作 P.36", name: "世界洗手日", emoji: "🧼", date: "國曆 10 月 15 日", category: "issue", core: "「肥皂勤洗手」遠離疾病", clue: "10 月中旬，「肥皂勤洗手、擦乾後再走」！", meaning: "聯合國 2008 年號召推動洗手運動，提醒正確洗手遠離疾病。", tip: "10 月 15 日肥皂勤洗手。" },
+        { id: "migrants_day", deck: "advanced", source: "習作 P.37", name: "國際移民日（移民節）", emoji: "🤝", date: "國曆 12 月 18 日", category: "issue", core: "向不同國家親友表達尊重關心", clue: "12 月中下旬，向不同國家的親友表達尊重與關心！", meaning: "聯合國 2000 年通過，我國 2011 年訂為移民節，表達對新住民尊重與關心。", tip: "12 月 18 日友善包容。" },
+        { id: "no_spanking_day", deck: "advanced", source: "習作 P.38", name: "國際不打小孩日", emoji: "💛", date: "國曆 4 月 30 日", category: "issue", core: "宣揚反體罰的兒童人權觀念", clue: "4 月最後一天，宣揚反體罰的兒童人權觀念！", meaning: "宣揚反體罰兒童人權觀念，看到同學遭體罰時主動關懷。", tip: "4 月 30 日反體罰護人權。" },
+        { id: "czech_childrens_day", deck: "advanced", source: "課本 P.94–97 探究", name: "捷克的兒童節", emoji: "🇨🇿", date: "國曆 6 月 1 日", category: "stage", core: "辦盛大活動喚醒兒童權益重視", clue: "在 6 月第 1 天舉辦盛大活動喚醒兒童權益重視！", meaning: "捷克舉辦盛大活動讓兒童參與，喚醒眾人對兒童權益的重視。", tip: "捷克兒童節是 6/1！" },
+        { id: "singapore_childrens_day", deck: "advanced", source: "課本 P.94–97 探究", name: "新加坡的兒童節", emoji: "🇸🇬", date: "10 月第一個星期五", category: "stage", core: "家長與兒童同放假外出踏青", clue: "10 月初星期五，家長和兒童都放假一天踏青！", meaning: "兒童與家長都放假一天外出踏青，促進家庭和諧與親子關係。", tip: "家長與兒童同放假！" }
       ];
 
       const STORAGE_KEY = "g4_social_u4_3_bigscreen_v1";
@@ -1455,15 +1457,22 @@
         pkState.running = false;
       }
 
-      function buildPkQuestion(teamIdx) {
+      function buildThreeOptionQuestion(qType) {
         const q = FESTIVALS[Math.floor(Math.random() * FESTIVALS.length)];
         let options = [];
-        if (state.pkType === "date") {
+        if (qType === "date") {
           const others = shuffle(FESTIVALS.filter(f => f.id !== q.id)).slice(0, 2);
           options = shuffle([
             { label: q.date.replace("國曆 ", ""), ok: true },
             { label: others[0].date.replace("國曆 ", ""), ok: false },
             { label: others[1].date.replace("國曆 ", ""), ok: false }
+          ]);
+        } else if (qType === "meaning") {
+          const others = shuffle(FESTIVALS.filter(f => f.id !== q.id)).slice(0, 2);
+          options = shuffle([
+            { label: q.core, ok: true },
+            { label: others[0].core, ok: false },
+            { label: others[1].core, ok: false }
           ]);
         } else {
           const correctCat = CATEGORIES[q.category];
@@ -1474,7 +1483,11 @@
             { label: `${otherCats[1].emoji} ${otherCats[1].name}`, ok: false }
           ]);
         }
-        pkState.lanes[teamIdx].q = { item: q, options };
+        return { item: q, options };
+      }
+
+      function buildPkQuestion(teamIdx) {
+        pkState.lanes[teamIdx].q = buildThreeOptionQuestion(state.pkType);
         pkState.lanes[teamIdx].locked = false;
       }
 
@@ -1700,25 +1713,7 @@
       };
 
       function buildTugQuestion(sideIdx) {
-        const q = FESTIVALS[Math.floor(Math.random() * FESTIVALS.length)];
-        let options = [];
-        if (tugState.type === "date") {
-          const others = shuffle(FESTIVALS.filter(f => f.id !== q.id)).slice(0, 2);
-          options = shuffle([
-            { label: q.date.replace("國曆 ", ""), ok: true },
-            { label: others[0].date.replace("國曆 ", ""), ok: false },
-            { label: others[1].date.replace("國曆 ", ""), ok: false }
-          ]);
-        } else {
-          const correctCat = CATEGORIES[q.category];
-          const otherCats = shuffle(Object.values(CATEGORIES).filter(c => c.id !== q.category)).slice(0, 2);
-          options = shuffle([
-            { label: `${correctCat.emoji} ${correctCat.name}`, ok: true },
-            { label: `${otherCats[0].emoji} ${otherCats[0].name}`, ok: false },
-            { label: `${otherCats[1].emoji} ${otherCats[1].name}`, ok: false }
-          ]);
-        }
-        tugState.sides[sideIdx].q = { item: q, options };
+        tugState.sides[sideIdx].q = buildThreeOptionQuestion(tugState.type);
         tugState.sides[sideIdx].locked = false;
       }
 
