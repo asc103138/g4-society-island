@@ -688,6 +688,109 @@
       background: #000000;
     }
 
+    /* ===== 舞台 5：兩組拔河對打 ===== */
+    .tug-arena {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #dcfce7 59%, #bbf7d0 100%);
+      border-radius: 18px;
+      border: 2.5px solid var(--border);
+      padding: 6px 14px;
+      position: relative;
+      overflow: hidden;
+      height: 156px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tug-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      z-index: 2;
+    }
+    .tug-svg-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tug-rope-group {
+      transition: transform 0.32s var(--ease-out);
+    }
+    @keyframes tugShakeL {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-8px) rotate(-4deg); }
+    }
+    @keyframes tugShakeR {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(8px) rotate(4deg); }
+    }
+    .tug-pull-left { animation: tugShakeL 0.28s ease-out; }
+    .tug-pull-right { animation: tugShakeR 0.28s ease-out; }
+
+    .tug-battle-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .tug-side-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 3px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+    }
+    .tug-side-card.left { border-color: #ef4444; background: linear-gradient(180deg, #fef2f2 0%, #fff 24%); }
+    .tug-side-card.right { border-color: #3b82f6; background: linear-gradient(180deg, #eff6ff 0%, #fff 24%); }
+    .tug-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+    .tug-q-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .tug-opts {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: center;
+    }
+    .tug-opt-btn {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: clamp(1rem, 1.4vw, 1.25rem);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tug-opt-btn:active { transform: scale(0.96); }
+    .tug-opt-btn.hit-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .tug-opt-btn.hit-err { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
     @media (max-width: 1024px) {
       html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
       header { flex-wrap: wrap; }
@@ -709,6 +812,7 @@
     <nav class="mode-tabs" aria-label="大屏模式切換">
       <button class="mode-tab active" data-mode="flashcard" type="button">🃏 大字閃卡</button>
       <button class="mode-tab" data-mode="pk" type="button">⚡ 5組同屏PK</button>
+      <button class="mode-tab" data-mode="tug" type="button">🪢 兩組拔河</button>
       <button class="mode-tab" data-mode="quiz" type="button">🎯 分類搶答</button>
       <button class="mode-tab" data-mode="list" type="button">📖 節日圖鑑</button>
     </nav>
@@ -775,6 +879,121 @@
       </div>
 
       <div class="pk-grid" id="pkGrid"></div>
+    </section>
+
+    <!-- 模式 2.5：兩組拔河對打 -->
+    <section id="panel-tug" class="panel">
+      <div class="top-bar-row">
+        <div class="chip-group">
+          <span class="chip-label">🪢 兩組拔河對打：</span>
+          <button class="chip-btn active" data-tugtype="date" type="button">考國曆日期</button>
+          <button class="chip-btn" data-tugtype="category" type="button">考五大分類</button>
+          <button class="chip-btn" id="swapTugTeamsBtn" type="button">🔄 換對戰組別</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span id="tugBannerText" style="font-weight:900; font-size:1.05rem; color:var(--primary);">先拉滿 5 格獲勝（+30 分）！</span>
+          <button class="primary-btn" id="startTugBtn" type="button">🚀 開始拔河</button>
+        </div>
+      </div>
+
+      <!-- 動態 SVG 拔河競技場 -->
+      <div class="tug-arena">
+        <div class="tug-status-bar">
+          <span id="tugLeftLabel" style="color:#b91c1c;">🔴 第 1 組（0 / 5）</span>
+          <span id="tugCenterBadge" style="background:#fff; padding:2px 12px; border-radius:999px; border:1px solid var(--border); font-size:0.9rem;">⚖️ 平手拔河中</span>
+          <span id="tugRightLabel" style="color:#1d4ed8;">🔵 第 5 組（0 / 5）</span>
+        </div>
+        <div class="tug-svg-wrap">
+          <svg id="tugSvg" viewBox="0 0 900 105" style="width:100%; height:100%; max-height:110px;">
+            <!-- 左右勝利線與中線 -->
+            <line x1="160" y1="10" x2="160" y2="98" stroke="#ef4444" stroke-width="4" stroke-dasharray="6,4" />
+            <line x1="450" y1="12" x2="450" y2="98" stroke="#64748b" stroke-width="2.5" stroke-dasharray="4,4" />
+            <line x1="740" y1="10" x2="740" y2="98" stroke="#3b82f6" stroke-width="4" stroke-dasharray="6,4" />
+            <text x="150" y="22" text-anchor="end" fill="#b91c1c" font-size="13" font-weight="900">紅隊終點</text>
+            <text x="750" y="22" text-anchor="start" fill="#1d4ed8" font-size="13" font-weight="900">藍隊終點</text>
+
+            <!-- 可移動的繩子與雙隊選手 -->
+            <g id="tugRopeGroup" class="tug-rope-group" transform="translate(0,0)">
+              <!-- 麻繩 -->
+              <line x1="130" y1="62" x2="770" y2="62" stroke="#b45309" stroke-width="8" stroke-linecap="round" />
+              <line x1="130" y1="62" x2="770" y2="62" stroke="#f59e0b" stroke-width="3" stroke-dasharray="10,8" />
+              <!-- 中央紅領巾標記 -->
+              <polygon points="450,62 440,88 450,82 460,88" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+              <circle cx="450" cy="62" r="6" fill="#fef08a" stroke="#b45309" stroke-width="2" />
+
+              <!-- 左隊 3 位紅隊選手 -->
+              <g id="tugLeftTeam">
+                <g transform="translate(215, 22)">
+                  <circle cx="0" cy="14" r="11" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M-10,27 L10,27 L13,56 L-13,56 Z" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="-6" y1="56" x2="-14" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="6" y1="56" x2="10" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="8" y1="36" x2="22" y2="40" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(275, 24)">
+                  <circle cx="0" cy="14" r="11" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M-10,27 L10,27 L13,55 L-13,55 Z" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="-6" y1="55" x2="-14" y2="72" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="6" y1="55" x2="10" y2="72" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="8" y1="36" x2="22" y2="38" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(335, 22)">
+                  <circle cx="0" cy="14" r="11" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M-10,27 L10,27 L13,56 L-13,56 Z" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="-6" y1="56" x2="-14" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="6" y1="56" x2="10" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="8" y1="36" x2="22" y2="40" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- 右隊 3 位藍隊選手 -->
+              <g id="tugRightTeam">
+                <g transform="translate(565, 22)">
+                  <circle cx="0" cy="14" r="11" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M-10,27 L10,27 L13,56 L-13,56 Z" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="-6" y1="56" x2="-10" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="6" y1="56" x2="14" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="-8" y1="36" x2="-22" y2="40" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(625, 24)">
+                  <circle cx="0" cy="14" r="11" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M-10,27 L10,27 L13,55 L-13,55 Z" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="-6" y1="55" x2="-10" y2="72" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="6" y1="55" x2="14" y2="72" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="-8" y1="36" x2="-22" y2="38" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(685, 22)">
+                  <circle cx="0" cy="14" r="11" fill="#fde68a" stroke="#0f172a" stroke-width="2"/>
+                  <path d="M-10,27 L10,27 L13,56 L-13,56 Z" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+                  <line x1="-6" y1="56" x2="-10" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="6" y1="56" x2="14" y2="74" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="-8" y1="36" x2="-22" y2="40" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 左右雙隊同屏作答區 -->
+      <div class="tug-battle-grid">
+        <div class="tug-side-card left" id="tugSide0">
+          <div class="tug-side-head">
+            <span id="tugSide0Title" style="color:#b91c1c;">🔴 第 1 組（鍵盤 A/S/D）</span>
+            <span id="tugSide0Hits">答對：0</span>
+          </div>
+          <div class="tug-q-box" id="tugQ0">請按「🚀 開始拔河」開賽！</div>
+          <div class="tug-opts" id="tugOpts0"></div>
+        </div>
+        <div class="tug-side-card right" id="tugSide1">
+          <div class="tug-side-head">
+            <span id="tugSide1Title" style="color:#1d4ed8;">🔵 第 5 組（鍵盤 J/K/L）</span>
+            <span id="tugSide1Hits">答對：0</span>
+          </div>
+          <div class="tug-q-box" id="tugQ1">請按「🚀 開始拔河」開賽！</div>
+          <div class="tug-opts" id="tugOpts1"></div>
+        </div>
+      </div>
     </section>
 
     <!-- 模式 3：全班分類搶答 -->
@@ -1458,8 +1677,165 @@
           document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${state.mode}`));
           if (state.mode === "flashcard") renderFlashcard();
           if (state.mode === "pk") renderPkGrid();
+          if (state.mode === "tug") renderTugArena();
           if (state.mode === "quiz") startQuiz();
           if (state.mode === "list") renderList();
+        });
+      });
+
+      // ===== 舞台 5：兩組拔河對打 =====
+      const TUG_MATCHUPS = [
+        [0, 4], [0, 1], [2, 3], [1, 4], [2, 4]
+      ];
+      let tugState = {
+        running: false,
+        type: "date",
+        matchupIdx: 0,
+        ropePos: 0, // -5 (左勝) ~ +5 (右勝)
+        maxPull: 5,
+        sides: [
+          { hits: 0, q: null, locked: false },
+          { hits: 0, q: null, locked: false }
+        ]
+      };
+
+      function buildTugQuestion(sideIdx) {
+        const q = FESTIVALS[Math.floor(Math.random() * FESTIVALS.length)];
+        let options = [];
+        if (tugState.type === "date") {
+          const others = shuffle(FESTIVALS.filter(f => f.id !== q.id)).slice(0, 2);
+          options = shuffle([
+            { label: q.date.replace("國曆 ", ""), ok: true },
+            { label: others[0].date.replace("國曆 ", ""), ok: false },
+            { label: others[1].date.replace("國曆 ", ""), ok: false }
+          ]);
+        } else {
+          const correctCat = CATEGORIES[q.category];
+          const otherCats = shuffle(Object.values(CATEGORIES).filter(c => c.id !== q.category)).slice(0, 2);
+          options = shuffle([
+            { label: `${correctCat.emoji} ${correctCat.name}`, ok: true },
+            { label: `${otherCats[0].emoji} ${otherCats[0].name}`, ok: false },
+            { label: `${otherCats[1].emoji} ${otherCats[1].name}`, ok: false }
+          ]);
+        }
+        tugState.sides[sideIdx].q = { item: q, options };
+        tugState.sides[sideIdx].locked = false;
+      }
+
+      function renderTugArena() {
+        const [tL, tR] = TUG_MATCHUPS[tugState.matchupIdx];
+        const leftTeam = TEAMS[tL];
+        const rightTeam = TEAMS[tR];
+
+        const leftPull = Math.max(0, -tugState.ropePos);
+        const rightPull = Math.max(0, tugState.ropePos);
+        document.getElementById("tugLeftLabel").textContent = `${leftTeam.name}（拉進 ${leftPull} / ${tugState.maxPull}）`;
+        document.getElementById("tugRightLabel").textContent = `${rightTeam.name}（拉進 ${rightPull} / ${tugState.maxPull}）`;
+        document.getElementById("tugSide0Title").textContent = `${leftTeam.name}（鍵盤 A/S/D）`;
+        document.getElementById("tugSide1Title").textContent = `${rightTeam.name}（鍵盤 J/K/L）`;
+        document.getElementById("tugSide0Hits").textContent = `答對：${tugState.sides[0].hits}`;
+        document.getElementById("tugSide1Hits").textContent = `答對：${tugState.sides[1].hits}`;
+
+        const badge = document.getElementById("tugCenterBadge");
+        if (tugState.ropePos === 0) badge.textContent = "⚖️ 雙方勢均力敵！";
+        else if (tugState.ropePos < 0) badge.textContent = `🔥 ${leftTeam.short} 領先 ${-tugState.ropePos} 格！`;
+        else badge.textContent = `🔥 ${rightTeam.short} 領先 ${tugState.ropePos} 格！`;
+
+        // 移動 SVG 麻繩組（每格移動 58px，5 格 = 290px，剛好到紅/藍終點線 450 ± 290）
+        const dx = tugState.ropePos * 58;
+        document.getElementById("tugRopeGroup").setAttribute("transform", `translate(${dx}, 0)`);
+      }
+
+      function renderTugSide(sideIdx) {
+        const s = tugState.sides[sideIdx];
+        const qBox = document.getElementById(`tugQ${sideIdx}`);
+        const optsEl = document.getElementById(`tugOpts${sideIdx}`);
+        if (!s.q) {
+          qBox.innerHTML = `<span>請按「🚀 開始拔河」開賽！</span>`;
+          optsEl.innerHTML = "";
+          return;
+        }
+        qBox.innerHTML = `<span style="font-size:2rem;">${s.q.item.emoji}</span><span style="font-size:1.5rem; font-weight:900;">${s.q.item.name}</span>`;
+        optsEl.innerHTML = s.q.options.map((opt, oi) => `
+          <button class="tug-opt-btn" data-side="${sideIdx}" data-ok="${opt.ok}" data-oi="${oi}" type="button">${opt.label}</button>
+        `).join("");
+        optsEl.querySelectorAll(".tug-opt-btn").forEach(btn => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handleTugTap(sideIdx, btn.dataset.ok === "true", btn);
+          });
+        });
+      }
+
+      function handleTugTap(sideIdx, isOk, btn) {
+        if (!tugState.running || tugState.sides[sideIdx].locked) return;
+        tugState.sides[sideIdx].locked = true;
+
+        if (isOk) {
+          btn.classList.add("hit-ok");
+          tugState.sides[sideIdx].hits += 1;
+          tugState.ropePos += sideIdx === 0 ? -1 : 1;
+          playTone("ok");
+
+          const svgTeam = document.getElementById(sideIdx === 0 ? "tugLeftTeam" : "tugRightTeam");
+          svgTeam.classList.remove("tug-pull-left", "tug-pull-right");
+          void svgTeam.offsetWidth;
+          svgTeam.classList.add(sideIdx === 0 ? "tug-pull-left" : "tug-pull-right");
+
+          renderTugArena();
+
+          if (Math.abs(tugState.ropePos) >= tugState.maxPull) {
+            tugState.running = false;
+            const [tL, tR] = TUG_MATCHUPS[tugState.matchupIdx];
+            const winIdx = tugState.ropePos <= -tugState.maxPull ? tL : tR;
+            state.teamScores[winIdx] += 30;
+            saveState();
+            renderScoreboard();
+            launchConfetti(80);
+            document.getElementById("tugBannerText").textContent = `🏆 ${TEAMS[winIdx].name} 拔河獲勝！(+30 分)`;
+            document.getElementById("tugCenterBadge").textContent = `🎉 ${TEAMS[winIdx].short} 大獲全勝！`;
+            return;
+          }
+
+          setTimeout(() => {
+            if (!tugState.running) return;
+            buildTugQuestion(sideIdx);
+            renderTugSide(sideIdx);
+          }, 220);
+        } else {
+          btn.classList.add("hit-err");
+          playTone("err");
+          setTimeout(() => {
+            btn.classList.remove("hit-err");
+            tugState.sides[sideIdx].locked = false;
+          }, 420);
+        }
+      }
+
+      function startTugGame() {
+        tugState.running = true;
+        tugState.ropePos = 0;
+        tugState.sides[0].hits = 0;
+        tugState.sides[1].hits = 0;
+        buildTugQuestion(0);
+        buildTugQuestion(1);
+        document.getElementById("tugBannerText").textContent = "先拉滿 5 格獲勝（+30 分）！";
+        document.getElementById("startTugBtn").textContent = "🔄 重新拔河";
+        renderTugArena();
+        renderTugSide(0);
+        renderTugSide(1);
+      }
+
+      document.getElementById("startTugBtn").addEventListener("click", startTugGame);
+      document.getElementById("swapTugTeamsBtn").addEventListener("click", () => {
+        tugState.matchupIdx = (tugState.matchupIdx + 1) % TUG_MATCHUPS.length;
+        renderTugArena();
+      });
+      document.querySelectorAll("[data-tugtype]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          tugState.type = btn.dataset.tugtype;
+          document.querySelectorAll("[data-tugtype]").forEach(b => b.classList.toggle("active", b === btn));
+          if (tugState.running) startTugGame();
         });
       });
 
@@ -1611,6 +1987,17 @@
           if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
           else if (e.key === "ArrowLeft") moveCard(-1);
           else if (e.key === "ArrowRight") moveCard(1);
+        } else if (state.mode === "tug" && tugState.running) {
+          const k = e.key.toLowerCase();
+          const leftMap = { a: 0, s: 1, d: 2 };
+          const rightMap = { j: 0, k: 1, l: 2 };
+          if (k in leftMap) {
+            const btn = document.querySelector(`#tugOpts0 .tug-opt-btn[data-oi="${leftMap[k]}"]`);
+            if (btn) handleTugTap(0, btn.dataset.ok === "true", btn);
+          } else if (k in rightMap) {
+            const btn = document.querySelector(`#tugOpts1 .tug-opt-btn[data-oi="${rightMap[k]}"]`);
+            if (btn) handleTugTap(1, btn.dataset.ok === "true", btn);
+          }
         } else if (state.mode === "quiz") {
           const catKeys = Object.keys(CATEGORIES);
           if (["1", "2", "3", "4", "5"].includes(e.key)) {
