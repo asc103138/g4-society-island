@@ -790,6 +790,16 @@
     .tug-opt-btn:active { transform: scale(0.96); }
     .tug-opt-btn.hit-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
     .tug-opt-btn.hit-err { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .frozen-msg {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 2px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      text-align: center;
+    }
 
     @media (max-width: 1024px) {
       html, body { height: auto; min-height: 100dvh; overflow-y: auto; }
@@ -873,7 +883,8 @@
           <button class="chip-btn" data-pktype="category" type="button">考五大分類</button>
           <button class="chip-btn" data-pktype="meaning" type="button">考節日意義</button>
         </div>
-        <div style="display:flex; align-items:center; gap:14px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="font-size:0.86rem; font-weight:800; color:#b91c1c; background:#fee2e2; padding:4px 10px; border-radius:999px;">⚠️ 答錯 -5 分＋冷凍 2 秒</span>
           <span id="pkTimerDisplay" style="font-size:1.35rem; font-weight:900; color:var(--danger);">⏱️ 60s</span>
           <button class="primary-btn" id="startPkBtn" type="button">🚀 開始 5 組同屏 PK</button>
         </div>
@@ -892,8 +903,9 @@
           <button class="chip-btn" data-tugtype="meaning" type="button">考節日意義</button>
           <button class="chip-btn" id="swapTugTeamsBtn" type="button">🔄 換對戰組別</button>
         </div>
-        <div style="display:flex; align-items:center; gap:12px;">
-          <span id="tugBannerText" style="font-weight:900; font-size:1.05rem; color:var(--primary);">先拉滿 5 格獲勝（+30 分）！</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:0.86rem; font-weight:800; color:#b91c1c; background:#fee2e2; padding:4px 10px; border-radius:999px;">⚠️ 答錯退 1 格＋冷凍 1.8 秒</span>
+          <span id="tugBannerText" style="font-weight:900; font-size:1.02rem; color:var(--primary);">先拉滿 5 格獲勝（+30 分）！</span>
           <button class="primary-btn" id="startTugBtn" type="button">🚀 開始拔河</button>
         </div>
       </div>
@@ -1449,7 +1461,7 @@
         running: false,
         timeLeft: 60,
         timerId: null,
-        lanes: [0, 1, 2, 3, 4].map(() => ({ score: 0, q: null, locked: false }))
+        lanes: [0, 1, 2, 3, 4].map(() => ({ score: 0, combo: 0, q: null, locked: false }))
       };
 
       function stopPkTimer() {
@@ -1544,12 +1556,15 @@
 
       function handlePkTap(teamIdx, isOk, btn) {
         if (!pkState.running || pkState.lanes[teamIdx].locked) return;
-        pkState.lanes[teamIdx].locked = true;
+        const lane = pkState.lanes[teamIdx];
+        lane.locked = true;
 
         if (isOk) {
           btn.classList.add("hit-ok");
-          pkState.lanes[teamIdx].score += 10;
-          state.teamScores[teamIdx] += 10;
+          lane.combo += 1;
+          const pts = 10 + Math.min(10, (lane.combo - 1) * 2);
+          lane.score += pts;
+          state.teamScores[teamIdx] += pts;
           playTone("ok");
           saveState();
           renderScoreboard();
@@ -1560,11 +1575,30 @@
           }, 220);
         } else {
           btn.classList.add("hit-err");
+          lane.combo = 0;
+          lane.score = Math.max(0, lane.score - 5);
+          state.teamScores[teamIdx] = Math.max(0, state.teamScores[teamIdx] - 5);
           playTone("err");
+          saveState();
+          renderScoreboard();
+          const scoreEl = document.getElementById(`pkScore-${teamIdx}`);
+          if (scoreEl) scoreEl.textContent = lane.score;
+
+          const optsEl = document.getElementById(`pkOpts-${teamIdx}`);
+          let freezeBanner = null;
+          if (optsEl) {
+            optsEl.style.opacity = "0.55";
+            freezeBanner = document.createElement("div");
+            freezeBanner.className = "frozen-msg";
+            freezeBanner.textContent = "❄️ 答錯 -5 分・冷凍 2 秒！";
+            optsEl.prepend(freezeBanner);
+          }
           setTimeout(() => {
             btn.classList.remove("hit-err");
-            pkState.lanes[teamIdx].locked = false;
-          }, 380);
+            if (freezeBanner) freezeBanner.remove();
+            if (optsEl) optsEl.style.opacity = "1";
+            lane.locked = false;
+          }, 2000);
         }
       }
 
@@ -1574,6 +1608,7 @@
         pkState.timeLeft = 60;
         for (let i = 0; i < 5; i++) {
           pkState.lanes[i].score = 0;
+          pkState.lanes[i].combo = 0;
           buildPkQuestion(i);
         }
         document.getElementById("pkTimerDisplay").textContent = "⏱️ 60s";
@@ -1799,11 +1834,38 @@
           }, 220);
         } else {
           btn.classList.add("hit-err");
+          tugState.ropePos += sideIdx === 0 ? 1 : -1;
           playTone("err");
+          renderTugArena();
+
+          if (Math.abs(tugState.ropePos) >= tugState.maxPull) {
+            tugState.running = false;
+            const [tL, tR] = TUG_MATCHUPS[tugState.matchupIdx];
+            const winIdx = tugState.ropePos <= -tugState.maxPull ? tL : tR;
+            state.teamScores[winIdx] += 30;
+            saveState();
+            renderScoreboard();
+            launchConfetti(80);
+            document.getElementById("tugBannerText").textContent = `🏆 ${TEAMS[winIdx].name} 拔河獲勝！(+30 分)`;
+            document.getElementById("tugCenterBadge").textContent = `🎉 ${TEAMS[winIdx].short} 大獲全勝！`;
+            return;
+          }
+
+          const optsEl = document.getElementById(`tugOpts${sideIdx}`);
+          let freezeBanner = null;
+          if (optsEl) {
+            optsEl.style.opacity = "0.55";
+            freezeBanner = document.createElement("div");
+            freezeBanner.className = "frozen-msg";
+            freezeBanner.textContent = "❄️ 答錯倒退 1 格・冷凍思考中！";
+            optsEl.prepend(freezeBanner);
+          }
           setTimeout(() => {
             btn.classList.remove("hit-err");
+            if (freezeBanner) freezeBanner.remove();
+            if (optsEl) optsEl.style.opacity = "1";
             tugState.sides[sideIdx].locked = false;
-          }, 420);
+          }, 1800);
         }
       }
 
